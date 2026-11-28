@@ -20,6 +20,7 @@ SELECT
     n.color,
     n.created_at,
     n.updated_at,
+    n.is_pinned,
     GROUP_CONCAT(t.tag_name) AS tags
 FROM Note n
 LEFT JOIN Note_Tag nt ON n.note_id = nt.note_id

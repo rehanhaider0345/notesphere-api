@@ -17,6 +17,8 @@ SELECT
     n.title,
     n.content,
     n.color,
+    n.created_at,
+    n.updated_at,
     n.deleted_at,
     GROUP_CONCAT(t.tag_name) AS tags
 FROM Note n
