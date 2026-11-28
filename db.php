@@ -1,5 +1,4 @@
 <?php
-require_once "db.php";
 header("Access-Control-Allow-Origin: *");
 header("Access-Control-Allow-Headers: Content-Type");
 header("Access-Control-Allow-Methods: GET, POST, OPTIONS");
@@ -10,24 +9,37 @@ if ($_SERVER['REQUEST_METHOD'] == 'OPTIONS')
     exit();
 }
 
-/* ================= DB CONFIG ================= */
+/* ================= DB CONFIG (from environment) ================= */
 
-$host = "sql12.freesqldatabase.com";
-$user = "sql12830855";
-$pass = "4cuFbacbWF";
-$db   = "sql12830855";
+$host = getenv("DB_HOST");
+$user = getenv("DB_USER");
+$pass = getenv("DB_PASS");
+$db   = getenv("DB_NAME");
+$port = intval(getenv("DB_PORT") ?: 3306);
+$ssl  = getenv("DB_SSL") === "true";
 
 /* ================= CONNECTION ================= */
 
-$conn = new mysqli($host, $user, $pass, $db);
+mysqli_report(MYSQLI_REPORT_OFF);
 
-if ($conn->connect_error)
+$conn = mysqli_init();
+
+if ($ssl)
 {
+    $conn->ssl_set(null, null, "/etc/ssl/certs/ca-certificates.crt", null, null);
+}
+
+$ok = @$conn->real_connect($host, $user, $pass, $db, $port, null, $ssl ? MYSQLI_CLIENT_SSL : 0);
+
+if (!$ok)
+{
+    header("Content-Type: application/json");
+    http_response_code(500);
     echo json_encode([
         "status" => "error",
-        "message" => "Database connection failed",
-        "error" => $conn->connect_error
+        "message" => "Database connection failed"
     ]);
+    error_log("DB connect error: " . mysqli_connect_error());
     exit();
 }
 

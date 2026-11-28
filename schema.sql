@@ -1,0 +1,48 @@
+-- NoteSphere schema (rebuilt from the API code)
+
+CREATE TABLE IF NOT EXISTS User (
+    user_id   INT AUTO_INCREMENT PRIMARY KEY,
+    username  VARCHAR(100) NOT NULL UNIQUE,
+    email     VARCHAR(255) NOT NULL UNIQUE,
+    password  VARCHAR(255) NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS Note (
+    note_id    INT AUTO_INCREMENT PRIMARY KEY,
+    user_id    INT NOT NULL,
+    title      VARCHAR(255) NOT NULL DEFAULT '',
+    content    MEDIUMTEXT,
+    color      VARCHAR(20) NOT NULL DEFAULT '',
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    deleted_at DATETIME NULL DEFAULT NULL,
+    FOREIGN KEY (user_id) REFERENCES User(user_id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS Tag (
+    tag_id   INT AUTO_INCREMENT PRIMARY KEY,
+    tag_name VARCHAR(100) NOT NULL UNIQUE
+);
+
+CREATE TABLE IF NOT EXISTS Note_Tag (
+    note_id INT NOT NULL,
+    tag_id  INT NOT NULL,
+    PRIMARY KEY (note_id, tag_id),
+    FOREIGN KEY (note_id) REFERENCES Note(note_id) ON DELETE CASCADE,
+    FOREIGN KEY (tag_id)  REFERENCES Tag(tag_id)   ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS Login_Session (
+    session_id  INT AUTO_INCREMENT PRIMARY KEY,
+    user_id     INT NOT NULL,
+    login_time  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    logout_time DATETIME NULL DEFAULT NULL,
+    device_info VARCHAR(512),
+    FOREIGN KEY (user_id) REFERENCES User(user_id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS User_Settings (
+    user_id    INT PRIMARY KEY,
+    theme_mode VARCHAR(10) NOT NULL DEFAULT 'light',
+    FOREIGN KEY (user_id) REFERENCES User(user_id) ON DELETE CASCADE
+);
